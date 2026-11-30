@@ -4,7 +4,7 @@ import spaTrack as spt
 
 ## VIASH START
 par = {
-  'input': 'resources_test/task_spatial_trajectory_inference/cxg_mouse_pancreas_atlas/dataset.h5ad',
+  'input': 'resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset/dataset.h5ad',
   'output': 'output.h5ad',
   'alpha1': 0.5,
   'alpha2': 0.5,

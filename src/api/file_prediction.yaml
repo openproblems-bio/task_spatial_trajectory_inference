@@ -1,5 +1,5 @@
 type: file
-example: "resources_test/task_spatial_trajectory_inference/cxg_mouse_pancreas_atlas/prediction.h5ad"
+example: "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset/prediction.h5ad"
 label: "Predicted data"
 summary: A predicted dataset as output by a method.
 info:

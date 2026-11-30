@@ -1,5 +1,5 @@
 type: file
-example: "resources_test/task_spatial_trajectory_inference/cxg_mouse_pancreas_atlas/dataset.h5ad"
+example: "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset/dataset.h5ad"
 label: "Input data"
 summary: "The input data for the spatial TI methods"
 info:
