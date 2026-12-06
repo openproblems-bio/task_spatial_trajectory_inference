@@ -11,10 +11,12 @@
 * Added `Moran's I` metric (PR #6).
 * Added `kendall_tau` and `geodesic distance` metric (PR #8)
 * Added `stlearn`method (PR #9).
+* Added `true_pseudotime` and `random_pseudotime` control methods (PR #10).
 
 ## MAJOR CHANGES
 
 * Updated `api` files and set the data processor (PR #1).
+* Set up the `process_datasets` and `run_benchmark` workflows and scripts on the `test_dlpfc_151673_subset` dataset, and removed template components (PR #10).
 
 ## MINOR CHANGES
 
