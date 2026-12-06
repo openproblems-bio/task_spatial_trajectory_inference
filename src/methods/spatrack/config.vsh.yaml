@@ -46,10 +46,12 @@ engines:
           - build-essential     # compiler for any source builds (pysal/rtree deps)
           - libspatialindex-dev
           - libgeos-dev
+          - libgdal-dev         # rasterio (pysal dep) has no arm64 wheel for py3.9, so it builds from source
       - type: python
         upgrade: true
         github:
-          - "openproblems-bio/core#subdirectory=packages/python/openproblems"
+          # last openproblems core commit supporting python 3.9 (core requires >=3.10 since e7d51e7)
+          - "openproblems-bio/core@03dce2625abd1af3279f8a1bc40479cd6463b44f#subdirectory=packages/python/openproblems"
         packages:
           - anndata~=0.10.0
           - pyyaml

@@ -11,7 +11,7 @@ argument_groups:
     arguments:
       - name: "--dataset_id"
         type: "string"
-        description: "New dataset ID"
+        description: "Overrides .uns['dataset_id'] in the output files. Use when the input's dataset_id is not unique."
         required: false
       - name: "--obs_label"
         type: "string"
@@ -45,7 +45,22 @@ resources:
 
 engines:
   - type: docker
-    image: openproblems/base_python:1
+    image: python:3.11-slim
+    setup:
+      - type: apt
+        packages:
+          - procps              # required by Nextflow
+          - git                 # pip needs it to install openproblems core from git+https
+      - type: python
+        packages:
+          - anndata~=0.10.9
+          - numpy~=2.4.6
+          - pandas~=2.2.3
+          - pyyaml~=6.0.3
+          - requests~=2.34.2
+          - jsonschema~=4.26.0
+        github:
+          - "openproblems-bio/core#subdirectory=packages/python/openproblems"
 
 runners:
   - type: executable
@@ -54,5 +69,5 @@ runners:
       label: [highmem, midcpu, midtime]
 
 test_resources:
-  - path: /resources_test/common/cxg_mouse_pancreas_atlas
-    dest: resources_test/common/cxg_mouse_pancreas_atlas
+  - path: /resources_test/task_spatial_trajectory_inference/raw
+    dest: resources_test/task_spatial_trajectory_inference/raw

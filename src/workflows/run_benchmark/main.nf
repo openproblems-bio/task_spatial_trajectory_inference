@@ -7,13 +7,18 @@ workflow auto {
 
 // construct list of methods and control methods
 methods = [
-  true_labels,
-  logistic_regression
+  true_pseudotime,
+  random_pseudotime,
+  spatrack,
+  stlearn
 ]
 
 // construct list of metrics
 metrics = [
-  accuracy
+  spearman_corr,
+  kendall_tau,
+  morans_i
+  // geodesic_distance: excluded until the metric is implemented
 ]
 
 workflow run_wf {
@@ -50,16 +55,11 @@ workflow run_wf {
     | runEach(
       components: methods,
 
-      // use the 'filter' argument to only run a method on the normalisation the component is asking for
+      // only run the methods selected with --method_ids (all methods if not set).
+      // each dataset ships with a single normalization, so there is no
+      // filtering on preferred_normalization.
       filter: { id, state, comp ->
-        def norm = state.dataset_uns.normalization_id
-        def pref = comp.config.info.preferred_normalization
-        // if the preferred normalisation is none at all,
-        // we can pass whichever dataset we want
-        def norm_check = (norm == "log_cp10k" && pref == "counts") || norm == pref
-        def method_check = !state.method_ids || state.method_ids.contains(comp.config.name)
-
-        method_check && norm_check
+        !state.method_ids || state.method_ids.contains(comp.config.name)
       },
 
       // define a new 'id' by appending the method name to the dataset id
@@ -70,8 +70,7 @@ workflow run_wf {
       // use 'fromState' to fetch the arguments the component requires from the overall state
       fromState: { id, state, comp ->
         def new_args = [
-          input_train: state.input_train,
-          input_test: state.input_test
+          input: state.input_dataset
         ]
         if (comp.config.info.type == "control_method") {
           new_args.input_solution = state.input_solution
@@ -136,10 +135,6 @@ workflow run_wf {
 
   // extract the dataset metadata
   meta_ch = dataset_ch
-    // only keep one of the normalization methods
-    | filter{ id, state ->
-      state.dataset_uns.normalization_id == "log_cp10k"
-    }
     | joinStates { ids, states ->
       // store the dataset metadata in a file
       def dataset_uns = states.collect{state ->
