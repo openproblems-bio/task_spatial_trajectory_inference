@@ -1,5 +1,5 @@
 type: file
-example: "resources_test/common/cxg_mouse_pancreas_atlas/dataset.h5ad"
+example: "resources_test/task_spatial_trajectory_inference/raw/03_biGRN_2biTr_enhanced_500_05i_seed42.h5ad"
 label: "Common Dataset"
 summary: A subset of the common dataset.
 info:

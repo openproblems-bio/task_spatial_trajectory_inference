@@ -3035,6 +3035,92 @@ meta = [
   "version" : "build_main",
   "argument_groups" : [
     {
+      "name" : "Parameters",
+      "arguments" : [
+        {
+          "type" : "string",
+          "name" : "--dataset_id",
+          "description" : "Overrides .uns['dataset_id'] in the output files. Use when the input's dataset_id is not unique.",
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--obs_label",
+          "description" : "Which .obs slot to use as label.",
+          "default" : [
+            "cell_type"
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--obs_batch",
+          "description" : "Which .obs slot to use as batch covariate.",
+          "default" : [
+            "batch"
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--obs_ptime",
+          "description" : "Which .obs slot to use as pseudotime covariate.",
+          "default" : [
+            "pseudotime_true"
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--obsm_spatial",
+          "description" : "Which .obsm slot to use as spatial metadata.",
+          "default" : [
+            "X_spatial"
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "string",
+          "name" : "--layer_counts",
+          "description" : "Which .layers slot to use as counts.",
+          "default" : [
+            "counts"
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
+          "type" : "integer",
+          "name" : "--seed",
+          "description" : "The seed for.",
+          "default" : [
+            1
+          ],
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        }
+      ]
+    },
+    {
       "name" : "Arguments",
       "arguments" : [
         {
@@ -3148,7 +3234,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/common/cxg_mouse_pancreas_atlas/dataset.h5ad"
+            "resources_test/task_spatial_trajectory_inference/raw/03_biGRN_2biTr_enhanced_500_05i_seed42.h5ad"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3159,9 +3245,9 @@ meta = [
         },
         {
           "type" : "file",
-          "name" : "--output_train",
-          "label" : "Training data",
-          "summary" : "The training data in h5ad format",
+          "name" : "--output_dataset",
+          "label" : "Input data",
+          "summary" : "The input data for the spatial TI methods",
           "info" : {
             "format" : {
               "type" : "h5ad",
@@ -3175,15 +3261,15 @@ meta = [
                 {
                   "type" : "double",
                   "name" : "normalized",
-                  "description" : "Normalized counts",
+                  "description" : "Normalized expression values",
                   "required" : true
                 }
               ],
               "obs" : [
                 {
                   "type" : "string",
-                  "name" : "label",
-                  "description" : "Ground truth cell type labels",
+                  "name" : "cell_type",
+                  "description" : "Cell type information",
                   "required" : true
                 },
                 {
@@ -3210,82 +3296,10 @@ meta = [
               "obsm" : [
                 {
                   "type" : "double",
-                  "name" : "X_pca",
-                  "description" : "The resulting PCA embedding.",
-                  "required" : true
-                }
-              ],
-              "uns" : [
-                {
-                  "type" : "string",
-                  "name" : "dataset_id",
-                  "description" : "A unique identifier for the dataset",
+                  "name" : "X_spatial",
+                  "description" : "Spatial coordinates of each cell/spot.",
                   "required" : true
                 },
-                {
-                  "type" : "string",
-                  "name" : "normalization_id",
-                  "description" : "Which normalization was used",
-                  "required" : true
-                }
-              ]
-            }
-          },
-          "example" : [
-            "resources_test/task_template/cxg_mouse_pancreas_atlas/train.h5ad"
-          ],
-          "must_exist" : true,
-          "create_parent" : true,
-          "required" : true,
-          "direction" : "output",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "file",
-          "name" : "--output_test",
-          "label" : "Test data",
-          "summary" : "The subset of molecules used for the test dataset",
-          "info" : {
-            "format" : {
-              "type" : "h5ad",
-              "layers" : [
-                {
-                  "type" : "integer",
-                  "name" : "counts",
-                  "description" : "Raw counts",
-                  "required" : true
-                },
-                {
-                  "type" : "double",
-                  "name" : "normalized",
-                  "description" : "Normalized counts",
-                  "required" : true
-                }
-              ],
-              "obs" : [
-                {
-                  "type" : "string",
-                  "name" : "batch",
-                  "description" : "Batch information",
-                  "required" : true
-                }
-              ],
-              "var" : [
-                {
-                  "type" : "boolean",
-                  "name" : "hvg",
-                  "description" : "Whether or not the feature is considered to be a 'highly variable gene'",
-                  "required" : true
-                },
-                {
-                  "type" : "double",
-                  "name" : "hvg_score",
-                  "description" : "A ranking of the features by hvg.",
-                  "required" : true
-                }
-              ],
-              "obsm" : [
                 {
                   "type" : "double",
                   "name" : "X_pca",
@@ -3310,7 +3324,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/task_template/cxg_mouse_pancreas_atlas/test.h5ad"
+            "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset/dataset.h5ad"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3323,7 +3337,7 @@ meta = [
           "type" : "file",
           "name" : "--output_solution",
           "label" : "Solution",
-          "summary" : "The solution for the test data",
+          "summary" : "The solution (ground truth) for the test data",
           "info" : {
             "format" : {
               "type" : "h5ad",
@@ -3333,19 +3347,13 @@ meta = [
                   "name" : "counts",
                   "description" : "Raw counts",
                   "required" : true
-                },
-                {
-                  "type" : "double",
-                  "name" : "normalized",
-                  "description" : "Normalized counts",
-                  "required" : true
                 }
               ],
               "obs" : [
                 {
                   "type" : "string",
-                  "name" : "label",
-                  "description" : "Ground truth cell type labels",
+                  "name" : "cell_type",
+                  "description" : "Cell type information",
                   "required" : true
                 },
                 {
@@ -3353,27 +3361,19 @@ meta = [
                   "name" : "batch",
                   "description" : "Batch information",
                   "required" : true
-                }
-              ],
-              "var" : [
-                {
-                  "type" : "boolean",
-                  "name" : "hvg",
-                  "description" : "Whether or not the feature is considered to be a 'highly variable gene'",
-                  "required" : true
                 },
                 {
                   "type" : "double",
-                  "name" : "hvg_score",
-                  "description" : "A ranking of the features by hvg.",
+                  "name" : "pseudotime_true",
+                  "description" : "Ground truth pseudotime for each cell/spot.",
                   "required" : true
                 }
               ],
               "obsm" : [
                 {
                   "type" : "double",
-                  "name" : "X_pca",
-                  "description" : "The resulting PCA embedding.",
+                  "name" : "X_spatial",
+                  "description" : "Spatial coordinates of each cell/spot.",
                   "required" : true
                 }
               ],
@@ -3425,69 +3425,23 @@ meta = [
                   "name" : "normalization_id",
                   "description" : "Which normalization was used",
                   "required" : true
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "marker_genes",
+                  "description" : "Marker genes per biological state, with expected ordering along the trajectory (columns: gene_name, biological_state, expected_order). Used by marker-based metrics when provided.",
+                  "required" : false
                 }
               ]
             }
           },
           "example" : [
-            "resources_test/task_template/cxg_mouse_pancreas_atlas/solution.h5ad"
+            "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset/solution.h5ad"
           ],
           "must_exist" : true,
           "create_parent" : true,
           "required" : true,
           "direction" : "output",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--method",
-          "description" : "The process method to assign train/test.",
-          "default" : [
-            "batch"
-          ],
-          "required" : false,
-          "choices" : [
-            "batch",
-            "random"
-          ],
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--obs_label",
-          "description" : "Which .obs slot to use as label.",
-          "default" : [
-            "cell_type"
-          ],
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "string",
-          "name" : "--obs_batch",
-          "description" : "Which .obs slot to use as batch covariate.",
-          "default" : [
-            "batch"
-          ],
-          "required" : false,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "integer",
-          "name" : "--seed",
-          "description" : "A seed for the subsampling.",
-          "example" : [
-            123
-          ],
-          "required" : false,
-          "direction" : "input",
           "multiple" : false,
           "multiple_sep" : ";"
         }
@@ -3508,20 +3462,27 @@ meta = [
   "test_resources" : [
     {
       "type" : "file",
-      "path" : "/resources_test/common/cxg_mouse_pancreas_atlas",
-      "dest" : "resources_test/common/cxg_mouse_pancreas_atlas"
+      "path" : "/resources_test/task_spatial_trajectory_inference/raw",
+      "dest" : "resources_test/task_spatial_trajectory_inference/raw"
     },
     {
       "type" : "python_script",
       "path" : "/common/component_tests/run_and_check_output.py",
       "is_executable" : true
+    },
+    {
+      "type" : "file",
+      "path" : "/resources_test/task_spatial_trajectory_inference/raw",
+      "dest" : "resources_test/task_spatial_trajectory_inference/raw"
     }
   ],
   "info" : {
+    "label" : "Process dataset",
+    "summary" : "Filter and split a common dataset into task-specific data and solution files.",
     "type" : "data_processor",
     "type_info" : {
       "label" : "Data processor",
-      "summary" : "A data processor.",
+      "summary" : "A data processor for the spatial TI task.",
       "description" : "A component for processing a Common Dataset into a task-specific dataset.\n"
     }
   },
@@ -3540,7 +3501,7 @@ meta = [
   ],
   "license" : "MIT",
   "links" : {
-    "repository" : "https://github.com/openproblems-bio/task_template",
+    "repository" : "https://github.com/openproblems-bio/task_spatial_trajectory_inference",
     "docker_registry" : "ghcr.io"
   },
   "runners" : [
@@ -3588,8 +3549,34 @@ meta = [
     {
       "type" : "docker",
       "id" : "docker",
-      "image" : "openproblems/base_python:1",
-      "namespace_separator" : "/"
+      "image" : "python:3.11-slim",
+      "namespace_separator" : "/",
+      "setup" : [
+        {
+          "type" : "apt",
+          "packages" : [
+            "procps",
+            "git"
+          ],
+          "interactive" : false
+        },
+        {
+          "type" : "python",
+          "user" : false,
+          "packages" : [
+            "anndata~=0.10.9",
+            "numpy~=2.4.6",
+            "pandas~=2.2.3",
+            "pyyaml~=6.0.3",
+            "requests~=2.34.2",
+            "jsonschema~=4.26.0"
+          ],
+          "github" : [
+            "openproblems-bio/core#subdirectory=packages/python/openproblems"
+          ],
+          "upgrade" : true
+        }
+      ]
     }
   ],
   "build_info" : {
@@ -3598,15 +3585,15 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/data_processors/process_dataset",
     "viash_version" : "0.9.4",
-    "git_commit" : "98148ac28f2f6193dc94af8cd9d642cb04a3777b",
+    "git_commit" : "919de90f232d47ce5d4c5ab850bbe3954ac3ed53",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_trajectory_inference"
   },
   "package_config" : {
-    "name" : "task_template",
+    "name" : "task_spatial_trajectory_inference",
     "version" : "build_main",
-    "label" : "Template",
-    "summary" : "A one sentence summary of purpose and methodology. Used for creating an overview tables.",
-    "description" : "Provide a clear and concise description of your task, detailing the specific problem it aims\nto solve. Outline the input data types, the expected output, and any assumptions or constraints.\nBe sure to explain any terminology or concepts that are essential for understanding the task.\n\nExplain the motivation behind your proposed task. Describe the biological or computational \nproblem you aim to address and why it's important. Discuss the current state of research in\nthis area and any gaps or challenges that your task could help address. This section \nshould convince readers of the significance and relevance of your task.\n",
+    "label" : "Spatial Trajectory Inference",
+    "summary" : "Predicting the spatial trajectory of cells in a tissue based on spatial transcriptomics data.",
+    "description" : "Spatial transcriptomics preserves each cell's physical position alongside its expression profile, enabling pseudotime prediction using 2D spatial context. Different methods make different assumptions about resolution, input format, and output, and are further complicated by spatial batch effects not present in dissociated single-cell data. While dynbenchmark resolved this comparison problem for non-spatial trajectory inference methods, no equivalent standardized benchmark exists for spatial pseudotime prediction, and existing method papers are validated only against each other or qualitative marker trends rather than tissues with independently known trajectories.\nThis task benchmarks pseudotime prediction methods on 2D tissue datasets with well-characterized ground-truth spatial axes. Input data consists of AnnData objects containing 2D spatial transcriptomics data with spatial coordinates. The output is a set of quantitative metric scores comparing each method's predicted pseudotime against ground truth, capturing both trajectory accuracy and preservation of relevant biological information.",
     "info" : {
       "image" : "The name of the image file to use for the component on the website.",
       "test_resources" : [
@@ -3617,8 +3604,8 @@ meta = [
         },
         {
           "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/task_template/",
-          "dest" : "resources_test/task_template"
+          "path" : "s3://openproblems-data/resources_test/task_spatial_trajectory_inference/",
+          "dest" : "resources_test/task_spatial_trajectory_inference"
         }
       ]
     },
@@ -3638,24 +3625,84 @@ meta = [
     ],
     "authors" : [
       {
-        "name" : "John Doe",
+        "name" : "Chit Tong Lio",
         "roles" : [
           "author",
           "maintainer"
         ],
         "info" : {
-          "github" : "johndoe",
-          "orcid" : "0000-0000-0000-0000",
-          "email" : "john@doe.me",
-          "twitter" : "johndoe",
-          "linkedin" : "johndoe"
+          "github" : "yollct",
+          "orcid" : "0000-0003-2297-831X",
+          "email" : "chit-tong.lio@tum.de"
+        }
+      },
+      {
+        "name" : "Seo Hyon Kim",
+        "roles" : [
+          "author",
+          "maintainer"
+        ],
+        "info" : {
+          "github" : "seohyonkim",
+          "orcid" : "0009-0007-3062-4681",
+          "email" : "seohyon.l.kim@gmail.com"
+        }
+      },
+      {
+        "name" : "Wenjia Zhong",
+        "roles" : [
+          "author",
+          "maintainer"
+        ],
+        "info" : {
+          "github" : "Wenjia218",
+          "orcid" : "0009-0009-1594-8009",
+          "email" : "wenjia.zhong@tum.de"
+        }
+      },
+      {
+        "name" : "Luisa Katharina Bender",
+        "roles" : [
+          "author",
+          "maintainer"
+        ],
+        "info" : {
+          "github" : "luisabender",
+          "orcid" : "0009-0001-8753-7307",
+          "email" : "luisa.bender@tum.de"
+        }
+      },
+      {
+        "name" : "Florian Röckl",
+        "roles" : [
+          "author",
+          "maintainer"
+        ],
+        "info" : {
+          "github" : "floro5",
+          "orcid" : "0009-0009-6050-890X",
+          "email" : "florian.roeckl@tum.de"
+        }
+      },
+      {
+        "name" : "Jonathan Unger",
+        "roles" : [
+          "author",
+          "maintainer"
+        ],
+        "info" : {
+          "github" : "Jonique02",
+          "orcid" : "0009-0009-5022-2975",
+          "email" : "jonathan.unger@tum.de"
         }
       }
     ],
     "keywords" : [
       "single-cell",
       "openproblems",
-      "benchmark"
+      "benchmark",
+      "spatial",
+      "trajectory inference"
     ],
     "license" : "MIT",
     "organization" : "openproblems-bio",
@@ -3665,9 +3712,9 @@ meta = [
       ]
     },
     "links" : {
-      "repository" : "https://github.com/openproblems-bio/task_template",
+      "repository" : "https://github.com/openproblems-bio/task_spatial_trajectory_inference",
       "docker_registry" : "ghcr.io",
-      "issue_tracker" : "https://github.com/openproblems-bio/task_template/issues"
+      "issue_tracker" : "https://github.com/openproblems-bio/task_spatial_trajectory_inference/issues"
     }
   }
 }'''))
@@ -3691,14 +3738,16 @@ import openproblems as op
 ## VIASH START
 # The following code has been auto-generated by Viash.
 par = {
-  'input': $( if [ ! -z ${VIASH_PAR_INPUT+x} ]; then echo "r'${VIASH_PAR_INPUT//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'output_train': $( if [ ! -z ${VIASH_PAR_OUTPUT_TRAIN+x} ]; then echo "r'${VIASH_PAR_OUTPUT_TRAIN//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'output_test': $( if [ ! -z ${VIASH_PAR_OUTPUT_TEST+x} ]; then echo "r'${VIASH_PAR_OUTPUT_TEST//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'output_solution': $( if [ ! -z ${VIASH_PAR_OUTPUT_SOLUTION+x} ]; then echo "r'${VIASH_PAR_OUTPUT_SOLUTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'method': $( if [ ! -z ${VIASH_PAR_METHOD+x} ]; then echo "r'${VIASH_PAR_METHOD//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'dataset_id': $( if [ ! -z ${VIASH_PAR_DATASET_ID+x} ]; then echo "r'${VIASH_PAR_DATASET_ID//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'obs_label': $( if [ ! -z ${VIASH_PAR_OBS_LABEL+x} ]; then echo "r'${VIASH_PAR_OBS_LABEL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'obs_batch': $( if [ ! -z ${VIASH_PAR_OBS_BATCH+x} ]; then echo "r'${VIASH_PAR_OBS_BATCH//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
-  'seed': $( if [ ! -z ${VIASH_PAR_SEED+x} ]; then echo "int(r'${VIASH_PAR_SEED//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi )
+  'obs_ptime': $( if [ ! -z ${VIASH_PAR_OBS_PTIME+x} ]; then echo "r'${VIASH_PAR_OBS_PTIME//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'obsm_spatial': $( if [ ! -z ${VIASH_PAR_OBSM_SPATIAL+x} ]; then echo "r'${VIASH_PAR_OBSM_SPATIAL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'layer_counts': $( if [ ! -z ${VIASH_PAR_LAYER_COUNTS+x} ]; then echo "r'${VIASH_PAR_LAYER_COUNTS//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'seed': $( if [ ! -z ${VIASH_PAR_SEED+x} ]; then echo "int(r'${VIASH_PAR_SEED//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
+  'input': $( if [ ! -z ${VIASH_PAR_INPUT+x} ]; then echo "r'${VIASH_PAR_INPUT//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'output_dataset': $( if [ ! -z ${VIASH_PAR_OUTPUT_DATASET+x} ]; then echo "r'${VIASH_PAR_OUTPUT_DATASET//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'output_solution': $( if [ ! -z ${VIASH_PAR_OUTPUT_SOLUTION+x} ]; then echo "r'${VIASH_PAR_OUTPUT_SOLUTION//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi )
 }
 meta = {
   'name': $( if [ ! -z ${VIASH_META_NAME+x} ]; then echo "r'${VIASH_META_NAME//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
@@ -3730,64 +3779,72 @@ dep = {
 sys.path.append(meta['resources_dir'])
 from subset_h5ad_by_format import subset_h5ad_by_format
 
+# read viash config
 config = op.project.read_viash_config(meta["config"])
 
 # set seed if need be
 if par["seed"]:
-    print(f">> Setting seed to {par['seed']}")
+    print(f">> Setting seed to {par['seed']}", flush=True)
     random.seed(par["seed"])
 
+# read the dataset
 print(">> Load data", flush=True)
-adata = ad.read_h5ad(par["input"])
-print("input:", adata)
+input = ad.read_h5ad(par['input'])
+print("input:", input, flush=True)
 
-print(f">> Process data using {par['method']} method")
-if par["method"] == "batch":
-    batch_info = adata.obs[par["obs_batch"]]
-    batch_categories = batch_info.dtype.categories
-    test_batches = random.sample(list(batch_categories), 1)
-    is_test = [ x in test_batches for x in batch_info ]
-elif par["method"] == "random":
-    train_ix = np.random.choice(adata.n_obs, round(adata.n_obs * 0.8), replace=False)
-    is_test = [ not x in train_ix for x in range(0, adata.n_obs) ]
-
-# subset the different adatas
-print(">> Figuring which data needs to be copied to which output file", flush=True)
-# use par arguments to look for label and batch value in different slots
+# map the source slots of the common dataset onto the dest slots expected by the
+# task-specific file formats (file_dataset.yaml / file_solution.yaml)
 slot_mapping = {
+    "layers": {
+        "counts": par["layer_counts"],
+    },
     "obs": {
-        "label": par["obs_label"],
+        "cell_type": par["obs_label"],
         "batch": par["obs_batch"],
-    }
+        "pseudotime_true": par["obs_ptime"],
+    },
+    "obsm": {
+        "X_spatial": par["obsm_spatial"],
+    },
 }
 
-print(">> Creating train data", flush=True)
-output_train = subset_h5ad_by_format(
-    adata[[not x for x in is_test]],
-    config,
-    "output_train",
-    slot_mapping
-)
+# subset_h5ad_by_format copies every field in the output formats, including
+# optional ones (e.g. uns['marker_genes']). Drop optional fields the input lacks.
+for arg in config["all_arguments"]:
+    file_format = (arg.get("info") or {}).get("format") or {}
+    for struct, fields in file_format.items():
+        if not isinstance(fields, list):
+            continue
+        src = getattr(input, struct)
+        renames = slot_mapping.get(struct, {})
+        file_format[struct] = [
+            field for field in fields
+            if field.get("required", True) or renames.get(field["name"], field["name"]) in src
+        ]
 
-print(">> Creating test data", flush=True)
-output_test = subset_h5ad_by_format(
-    adata[is_test],
+print(">> Creating input data for the methods", flush=True)
+output_dataset = subset_h5ad_by_format(
+    input,
     config,
-    "output_test",
+    "output_dataset",
     slot_mapping
 )
 
 print(">> Creating solution data", flush=True)
 output_solution = subset_h5ad_by_format(
-    adata[is_test],
+    input,
     config,
     "output_solution",
     slot_mapping
 )
 
+if par["dataset_id"]:
+    print(f">> Setting dataset_id to {par['dataset_id']}", flush=True)
+    output_dataset.uns["dataset_id"] = par["dataset_id"]
+    output_solution.uns["dataset_id"] = par["dataset_id"]
+
 print(">> Writing data", flush=True)
-output_train.write_h5ad(par["output_train"])
-output_test.write_h5ad(par["output_test"])
+output_dataset.write_h5ad(par["output_dataset"])
 output_solution.write_h5ad(par["output_solution"])
 VIASHMAIN
 python -B "$tempscript"
@@ -4170,7 +4227,7 @@ meta["defaults"] = [
   directives: readJsonBlob('''{
   "container" : {
     "registry" : "ghcr.io",
-    "image" : "openproblems-bio/task_template/data_processors/process_dataset",
+    "image" : "openproblems-bio/task_spatial_trajectory_inference/data_processors/process_dataset",
     "tag" : "build_main"
   },
   "label" : [

@@ -1,23 +1,43 @@
 __merge__: ../../api/comp_data_processor.yaml
 name: process_dataset
-arguments:
-  - name: "--method"
-    type: "string"
-    description: "The process method to assign train/test."
-    choices: ["batch", "random"]
-    default: "batch"
-  - name: "--obs_label"
-    type: "string"
-    description: "Which .obs slot to use as label."
-    default: "cell_type"
-  - name: "--obs_batch"
-    type: "string"
-    description: "Which .obs slot to use as batch covariate."
-    default: "batch"
-  - name: "--seed"
-    type: "integer"
-    description: "A seed for the subsampling."
-    example: 123
+namespace: data_processors
+
+info:
+  label: Process dataset
+  summary: "Filter and split a common dataset into task-specific data and solution files."
+
+argument_groups:
+  - name: Parameters
+    arguments:
+      - name: "--dataset_id"
+        type: "string"
+        description: "Overrides .uns['dataset_id'] in the output files. Use when the input's dataset_id is not unique."
+        required: false
+      - name: "--obs_label"
+        type: "string"
+        description: "Which .obs slot to use as label."
+        default: "cell_type"
+      - name: "--obs_batch"
+        type: "string"
+        description: "Which .obs slot to use as batch covariate."
+        default: "batch"
+      - name: "--obs_ptime"
+        type: "string"
+        description: "Which .obs slot to use as pseudotime covariate."
+        default: "pseudotime_true"
+      - name: "--obsm_spatial"
+        type: "string"
+        description: "Which .obsm slot to use as spatial metadata."
+        default: "X_spatial"
+      - name: "--layer_counts"
+        type: "string"
+        description: "Which .layers slot to use as counts."
+        default: "counts"
+      - name: "--seed"
+        type: "integer"
+        description: "The seed for." # TODO for what..?
+        default: 1
+
 resources:
   - type: python_script
     path: script.py
@@ -25,10 +45,29 @@ resources:
 
 engines:
   - type: docker
-    image: openproblems/base_python:1
+    image: python:3.11-slim
+    setup:
+      - type: apt
+        packages:
+          - procps              # required by Nextflow
+          - git                 # pip needs it to install openproblems core from git+https
+      - type: python
+        packages:
+          - anndata~=0.10.9
+          - numpy~=2.4.6
+          - pandas~=2.2.3
+          - pyyaml~=6.0.3
+          - requests~=2.34.2
+          - jsonschema~=4.26.0
+        github:
+          - "openproblems-bio/core#subdirectory=packages/python/openproblems"
 
 runners:
   - type: executable
   - type: nextflow
     directives:
       label: [highmem, midcpu, midtime]
+
+test_resources:
+  - path: /resources_test/task_spatial_trajectory_inference/raw
+    dest: resources_test/task_spatial_trajectory_inference/raw

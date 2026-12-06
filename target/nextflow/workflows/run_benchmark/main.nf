@@ -3039,9 +3039,9 @@ meta = [
       "arguments" : [
         {
           "type" : "file",
-          "name" : "--input_train",
-          "label" : "Training data",
-          "summary" : "The training data in h5ad format",
+          "name" : "--input_dataset",
+          "label" : "Input data",
+          "summary" : "The input data for the spatial TI methods",
           "info" : {
             "format" : {
               "type" : "h5ad",
@@ -3055,15 +3055,15 @@ meta = [
                 {
                   "type" : "double",
                   "name" : "normalized",
-                  "description" : "Normalized counts",
+                  "description" : "Normalized expression values",
                   "required" : true
                 }
               ],
               "obs" : [
                 {
                   "type" : "string",
-                  "name" : "label",
-                  "description" : "Ground truth cell type labels",
+                  "name" : "cell_type",
+                  "description" : "Cell type information",
                   "required" : true
                 },
                 {
@@ -3090,82 +3090,10 @@ meta = [
               "obsm" : [
                 {
                   "type" : "double",
-                  "name" : "X_pca",
-                  "description" : "The resulting PCA embedding.",
-                  "required" : true
-                }
-              ],
-              "uns" : [
-                {
-                  "type" : "string",
-                  "name" : "dataset_id",
-                  "description" : "A unique identifier for the dataset",
+                  "name" : "X_spatial",
+                  "description" : "Spatial coordinates of each cell/spot.",
                   "required" : true
                 },
-                {
-                  "type" : "string",
-                  "name" : "normalization_id",
-                  "description" : "Which normalization was used",
-                  "required" : true
-                }
-              ]
-            }
-          },
-          "example" : [
-            "resources_test/task_template/cxg_mouse_pancreas_atlas/train.h5ad"
-          ],
-          "must_exist" : true,
-          "create_parent" : true,
-          "required" : true,
-          "direction" : "input",
-          "multiple" : false,
-          "multiple_sep" : ";"
-        },
-        {
-          "type" : "file",
-          "name" : "--input_test",
-          "label" : "Test data",
-          "summary" : "The subset of molecules used for the test dataset",
-          "info" : {
-            "format" : {
-              "type" : "h5ad",
-              "layers" : [
-                {
-                  "type" : "integer",
-                  "name" : "counts",
-                  "description" : "Raw counts",
-                  "required" : true
-                },
-                {
-                  "type" : "double",
-                  "name" : "normalized",
-                  "description" : "Normalized counts",
-                  "required" : true
-                }
-              ],
-              "obs" : [
-                {
-                  "type" : "string",
-                  "name" : "batch",
-                  "description" : "Batch information",
-                  "required" : true
-                }
-              ],
-              "var" : [
-                {
-                  "type" : "boolean",
-                  "name" : "hvg",
-                  "description" : "Whether or not the feature is considered to be a 'highly variable gene'",
-                  "required" : true
-                },
-                {
-                  "type" : "double",
-                  "name" : "hvg_score",
-                  "description" : "A ranking of the features by hvg.",
-                  "required" : true
-                }
-              ],
-              "obsm" : [
                 {
                   "type" : "double",
                   "name" : "X_pca",
@@ -3190,7 +3118,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/task_template/cxg_mouse_pancreas_atlas/test.h5ad"
+            "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset/dataset.h5ad"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3203,7 +3131,7 @@ meta = [
           "type" : "file",
           "name" : "--input_solution",
           "label" : "Solution",
-          "summary" : "The solution for the test data",
+          "summary" : "The solution (ground truth) for the test data",
           "info" : {
             "format" : {
               "type" : "h5ad",
@@ -3213,19 +3141,13 @@ meta = [
                   "name" : "counts",
                   "description" : "Raw counts",
                   "required" : true
-                },
-                {
-                  "type" : "double",
-                  "name" : "normalized",
-                  "description" : "Normalized counts",
-                  "required" : true
                 }
               ],
               "obs" : [
                 {
                   "type" : "string",
-                  "name" : "label",
-                  "description" : "Ground truth cell type labels",
+                  "name" : "cell_type",
+                  "description" : "Cell type information",
                   "required" : true
                 },
                 {
@@ -3233,27 +3155,19 @@ meta = [
                   "name" : "batch",
                   "description" : "Batch information",
                   "required" : true
-                }
-              ],
-              "var" : [
-                {
-                  "type" : "boolean",
-                  "name" : "hvg",
-                  "description" : "Whether or not the feature is considered to be a 'highly variable gene'",
-                  "required" : true
                 },
                 {
                   "type" : "double",
-                  "name" : "hvg_score",
-                  "description" : "A ranking of the features by hvg.",
+                  "name" : "pseudotime_true",
+                  "description" : "Ground truth pseudotime for each cell/spot.",
                   "required" : true
                 }
               ],
               "obsm" : [
                 {
                   "type" : "double",
-                  "name" : "X_pca",
-                  "description" : "The resulting PCA embedding.",
+                  "name" : "X_spatial",
+                  "description" : "Spatial coordinates of each cell/spot.",
                   "required" : true
                 }
               ],
@@ -3305,12 +3219,18 @@ meta = [
                   "name" : "normalization_id",
                   "description" : "Which normalization was used",
                   "required" : true
+                },
+                {
+                  "type" : "dataframe",
+                  "name" : "marker_genes",
+                  "description" : "Marker genes per biological state, with expected ordering along the trajectory (columns: gene_name, biological_state, expected_order). Used by marker-based metrics when provided.",
+                  "required" : false
                 }
               ]
             }
           },
           "example" : [
-            "resources_test/task_template/cxg_mouse_pancreas_atlas/solution.h5ad"
+            "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset/solution.h5ad"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3434,19 +3354,43 @@ meta = [
       }
     },
     {
-      "name" : "control_methods/true_labels",
+      "name" : "control_methods/true_pseudotime",
       "repository" : {
         "type" : "local"
       }
     },
     {
-      "name" : "methods/logistic_regression",
+      "name" : "control_methods/random_pseudotime",
       "repository" : {
         "type" : "local"
       }
     },
     {
-      "name" : "metrics/accuracy",
+      "name" : "methods/spatrack",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
+      "name" : "methods/stlearn",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
+      "name" : "metrics/spearman_corr",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
+      "name" : "metrics/kendall_tau",
+      "repository" : {
+        "type" : "local"
+      }
+    },
+    {
+      "name" : "metrics/morans_i",
       "repository" : {
         "type" : "local"
       }
@@ -3462,7 +3406,7 @@ meta = [
   ],
   "license" : "MIT",
   "links" : {
-    "repository" : "https://github.com/openproblems-bio/task_template",
+    "repository" : "https://github.com/openproblems-bio/task_spatial_trajectory_inference",
     "docker_registry" : "ghcr.io"
   },
   "runners" : [
@@ -3508,15 +3452,15 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.4",
-    "git_commit" : "98148ac28f2f6193dc94af8cd9d642cb04a3777b",
+    "git_commit" : "919de90f232d47ce5d4c5ab850bbe3954ac3ed53",
     "git_remote" : "https://github.com/openproblems-bio/task_spatial_trajectory_inference"
   },
   "package_config" : {
-    "name" : "task_template",
+    "name" : "task_spatial_trajectory_inference",
     "version" : "build_main",
-    "label" : "Template",
-    "summary" : "A one sentence summary of purpose and methodology. Used for creating an overview tables.",
-    "description" : "Provide a clear and concise description of your task, detailing the specific problem it aims\nto solve. Outline the input data types, the expected output, and any assumptions or constraints.\nBe sure to explain any terminology or concepts that are essential for understanding the task.\n\nExplain the motivation behind your proposed task. Describe the biological or computational \nproblem you aim to address and why it's important. Discuss the current state of research in\nthis area and any gaps or challenges that your task could help address. This section \nshould convince readers of the significance and relevance of your task.\n",
+    "label" : "Spatial Trajectory Inference",
+    "summary" : "Predicting the spatial trajectory of cells in a tissue based on spatial transcriptomics data.",
+    "description" : "Spatial transcriptomics preserves each cell's physical position alongside its expression profile, enabling pseudotime prediction using 2D spatial context. Different methods make different assumptions about resolution, input format, and output, and are further complicated by spatial batch effects not present in dissociated single-cell data. While dynbenchmark resolved this comparison problem for non-spatial trajectory inference methods, no equivalent standardized benchmark exists for spatial pseudotime prediction, and existing method papers are validated only against each other or qualitative marker trends rather than tissues with independently known trajectories.\nThis task benchmarks pseudotime prediction methods on 2D tissue datasets with well-characterized ground-truth spatial axes. Input data consists of AnnData objects containing 2D spatial transcriptomics data with spatial coordinates. The output is a set of quantitative metric scores comparing each method's predicted pseudotime against ground truth, capturing both trajectory accuracy and preservation of relevant biological information.",
     "info" : {
       "image" : "The name of the image file to use for the component on the website.",
       "test_resources" : [
@@ -3527,8 +3471,8 @@ meta = [
         },
         {
           "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/task_template/",
-          "dest" : "resources_test/task_template"
+          "path" : "s3://openproblems-data/resources_test/task_spatial_trajectory_inference/",
+          "dest" : "resources_test/task_spatial_trajectory_inference"
         }
       ]
     },
@@ -3548,24 +3492,84 @@ meta = [
     ],
     "authors" : [
       {
-        "name" : "John Doe",
+        "name" : "Chit Tong Lio",
         "roles" : [
           "author",
           "maintainer"
         ],
         "info" : {
-          "github" : "johndoe",
-          "orcid" : "0000-0000-0000-0000",
-          "email" : "john@doe.me",
-          "twitter" : "johndoe",
-          "linkedin" : "johndoe"
+          "github" : "yollct",
+          "orcid" : "0000-0003-2297-831X",
+          "email" : "chit-tong.lio@tum.de"
+        }
+      },
+      {
+        "name" : "Seo Hyon Kim",
+        "roles" : [
+          "author",
+          "maintainer"
+        ],
+        "info" : {
+          "github" : "seohyonkim",
+          "orcid" : "0009-0007-3062-4681",
+          "email" : "seohyon.l.kim@gmail.com"
+        }
+      },
+      {
+        "name" : "Wenjia Zhong",
+        "roles" : [
+          "author",
+          "maintainer"
+        ],
+        "info" : {
+          "github" : "Wenjia218",
+          "orcid" : "0009-0009-1594-8009",
+          "email" : "wenjia.zhong@tum.de"
+        }
+      },
+      {
+        "name" : "Luisa Katharina Bender",
+        "roles" : [
+          "author",
+          "maintainer"
+        ],
+        "info" : {
+          "github" : "luisabender",
+          "orcid" : "0009-0001-8753-7307",
+          "email" : "luisa.bender@tum.de"
+        }
+      },
+      {
+        "name" : "Florian Röckl",
+        "roles" : [
+          "author",
+          "maintainer"
+        ],
+        "info" : {
+          "github" : "floro5",
+          "orcid" : "0009-0009-6050-890X",
+          "email" : "florian.roeckl@tum.de"
+        }
+      },
+      {
+        "name" : "Jonathan Unger",
+        "roles" : [
+          "author",
+          "maintainer"
+        ],
+        "info" : {
+          "github" : "Jonique02",
+          "orcid" : "0009-0009-5022-2975",
+          "email" : "jonathan.unger@tum.de"
         }
       }
     ],
     "keywords" : [
       "single-cell",
       "openproblems",
-      "benchmark"
+      "benchmark",
+      "spatial",
+      "trajectory inference"
     ],
     "license" : "MIT",
     "organization" : "openproblems-bio",
@@ -3575,9 +3579,9 @@ meta = [
       ]
     },
     "links" : {
-      "repository" : "https://github.com/openproblems-bio/task_template",
+      "repository" : "https://github.com/openproblems-bio/task_spatial_trajectory_inference",
       "docker_registry" : "ghcr.io",
-      "issue_tracker" : "https://github.com/openproblems-bio/task_template/issues"
+      "issue_tracker" : "https://github.com/openproblems-bio/task_spatial_trajectory_inference/issues"
     }
   }
 }'''))
@@ -3586,9 +3590,13 @@ meta = [
 // resolve dependencies dependencies (if any)
 meta["root_dir"] = getRootDir()
 include { extract_uns_metadata } from "${meta.root_dir}/dependencies/github/openproblems-bio/openproblems/build/main/nextflow/utils/extract_uns_metadata/main.nf"
-include { true_labels } from "${meta.resources_dir}/../../../nextflow/control_methods/true_labels/main.nf"
-include { logistic_regression } from "${meta.resources_dir}/../../../nextflow/methods/logistic_regression/main.nf"
-include { accuracy } from "${meta.resources_dir}/../../../nextflow/metrics/accuracy/main.nf"
+include { true_pseudotime } from "${meta.resources_dir}/../../../nextflow/control_methods/true_pseudotime/main.nf"
+include { random_pseudotime } from "${meta.resources_dir}/../../../nextflow/control_methods/random_pseudotime/main.nf"
+include { spatrack } from "${meta.resources_dir}/../../../nextflow/methods/spatrack/main.nf"
+include { stlearn } from "${meta.resources_dir}/../../../nextflow/methods/stlearn/main.nf"
+include { spearman_corr } from "${meta.resources_dir}/../../../nextflow/metrics/spearman_corr/main.nf"
+include { kendall_tau } from "${meta.resources_dir}/../../../nextflow/metrics/kendall_tau/main.nf"
+include { morans_i } from "${meta.resources_dir}/../../../nextflow/metrics/morans_i/main.nf"
 
 // inner workflow
 // user-provided Nextflow code
@@ -3601,13 +3609,18 @@ workflow auto {
 
 // construct list of methods and control methods
 methods = [
-  true_labels,
-  logistic_regression
+  true_pseudotime,
+  random_pseudotime,
+  spatrack,
+  stlearn
 ]
 
 // construct list of metrics
 metrics = [
-  accuracy
+  spearman_corr,
+  kendall_tau,
+  morans_i
+  // geodesic_distance: excluded until the metric is implemented
 ]
 
 workflow run_wf {
@@ -3644,16 +3657,11 @@ workflow run_wf {
     | runEach(
       components: methods,
 
-      // use the 'filter' argument to only run a method on the normalisation the component is asking for
+      // only run the methods selected with --method_ids (all methods if not set).
+      // each dataset ships with a single normalization, so there is no
+      // filtering on preferred_normalization.
       filter: { id, state, comp ->
-        def norm = state.dataset_uns.normalization_id
-        def pref = comp.config.info.preferred_normalization
-        // if the preferred normalisation is none at all,
-        // we can pass whichever dataset we want
-        def norm_check = (norm == "log_cp10k" && pref == "counts") || norm == pref
-        def method_check = !state.method_ids || state.method_ids.contains(comp.config.name)
-
-        method_check && norm_check
+        !state.method_ids || state.method_ids.contains(comp.config.name)
       },
 
       // define a new 'id' by appending the method name to the dataset id
@@ -3664,8 +3672,7 @@ workflow run_wf {
       // use 'fromState' to fetch the arguments the component requires from the overall state
       fromState: { id, state, comp ->
         def new_args = [
-          input_train: state.input_train,
-          input_test: state.input_test
+          input: state.input_dataset
         ]
         if (comp.config.info.type == "control_method") {
           new_args.input_solution = state.input_solution
@@ -3730,10 +3737,6 @@ workflow run_wf {
 
   // extract the dataset metadata
   meta_ch = dataset_ch
-    // only keep one of the normalization methods
-    | filter{ id, state ->
-      state.dataset_uns.normalization_id == "log_cp10k"
-    }
     | joinStates { ids, states ->
       // store the dataset metadata in a file
       def dataset_uns = states.collect{state ->

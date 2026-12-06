@@ -1,0 +1,352 @@
+name: "spatrack"
+namespace: "methods"
+version: "build_main"
+argument_groups:
+- name: "Arguments"
+  arguments:
+  - type: "file"
+    name: "--input"
+    label: "Input data"
+    summary: "The input data for the spatial TI methods"
+    info:
+      format:
+        type: "h5ad"
+        layers:
+        - type: "integer"
+          name: "counts"
+          description: "Raw counts"
+          required: true
+        - type: "double"
+          name: "normalized"
+          description: "Normalized expression values"
+          required: true
+        obs:
+        - type: "string"
+          name: "cell_type"
+          description: "Cell type information"
+          required: true
+        - type: "string"
+          name: "batch"
+          description: "Batch information"
+          required: true
+        var:
+        - type: "boolean"
+          name: "hvg"
+          description: "Whether or not the feature is considered to be a 'highly variable\
+            \ gene'"
+          required: true
+        - type: "double"
+          name: "hvg_score"
+          description: "A ranking of the features by hvg."
+          required: true
+        obsm:
+        - type: "double"
+          name: "X_spatial"
+          description: "Spatial coordinates of each cell/spot."
+          required: true
+        - type: "double"
+          name: "X_pca"
+          description: "The resulting PCA embedding."
+          required: true
+        uns:
+        - type: "string"
+          name: "dataset_id"
+          description: "A unique identifier for the dataset"
+          required: true
+        - type: "string"
+          name: "normalization_id"
+          description: "Which normalization was used"
+          required: true
+    example:
+    - "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset/dataset.h5ad"
+    must_exist: true
+    create_parent: true
+    required: true
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "file"
+    name: "--output"
+    label: "Predicted data"
+    summary: "A predicted dataset as output by a method."
+    info:
+      format:
+        type: "h5ad"
+        obs:
+        - type: "double"
+          name: "pseudotime_inferred"
+          description: "Predicted pseudotime for each cell."
+          required: true
+        uns:
+        - type: "string"
+          name: "dataset_id"
+          description: "A unique identifier for the dataset"
+          required: true
+        - type: "string"
+          name: "normalization_id"
+          description: "Which normalization was used"
+          required: true
+        - type: "string"
+          name: "method_id"
+          description: "A unique identifier for the method"
+          required: true
+    example:
+    - "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset/prediction.h5ad"
+    must_exist: true
+    create_parent: true
+    required: true
+    direction: "output"
+    multiple: false
+    multiple_sep: ";"
+  - type: "double"
+    name: "--alpha1"
+    description: "The proportion of gene expression information."
+    info: null
+    default:
+    - 0.5
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+  - type: "double"
+    name: "--alpha2"
+    description: "The proportion of spatial location information."
+    info: null
+    default:
+    - 0.5
+    required: false
+    direction: "input"
+    multiple: false
+    multiple_sep: ";"
+resources:
+- type: "python_script"
+  path: "script.py"
+  is_executable: true
+label: "spaTrack"
+summary: "spaTrack captures fine local details of trajectory within a single tissue\
+  \ section of spatial transcriptomics (ST) data, as well as reconstruct cell dynamics\
+  \ across multiple tissue sections in a time series."
+description: "To capture potential dynamic drivers, spaTrack models the fate of a\
+  \ cell as a function of expression profile \nalong the time points driven by transcription\
+  \ factors, which facilitates the identification of key molecular \nregulators that\
+  \ govern cellular trajectories. In this task, the starting cluster is automatically\
+  \ determined \nusing the functions provided by spaTrack. \n"
+test_resources:
+- type: "python_script"
+  path: "run_and_check_output.py"
+  is_executable: true
+- type: "python_script"
+  path: "check_config.py"
+  is_executable: true
+- type: "file"
+  path: "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset"
+  dest: "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset"
+info:
+  preferred_normalization: "log_cp10k"
+  type: "method"
+  type_info:
+    label: "Method"
+    summary: "A method."
+    description: "A method for the spatial TI task.\n"
+status: "enabled"
+scope:
+  image: "public"
+  target: "public"
+repositories:
+- type: "github"
+  name: "openproblems"
+  repo: "openproblems-bio/openproblems"
+  tag: "build/main"
+license: "MIT"
+references:
+  doi:
+  - "10.1016/j.cels.2025.101194"
+links:
+  repository: "https://github.com/yzf072/spaTrack"
+  docker_registry: "ghcr.io"
+  documentation: "https://spatrack.readthedocs.io/en/latest/"
+runners:
+- type: "executable"
+  id: "executable"
+  docker_setup_strategy: "ifneedbepullelsecachedbuild"
+- type: "nextflow"
+  id: "nextflow"
+  directives:
+    label:
+    - "midtime"
+    - "midmem"
+    - "midcpu"
+    tag: "$id"
+  auto:
+    simplifyInput: true
+    simplifyOutput: false
+    transcript: false
+    publish: false
+  config:
+    labels:
+      lowmem: "memory = 20.Gb"
+      midmem: "memory = 50.Gb"
+      highmem: "memory = 100.Gb"
+      lowcpu: "cpus = 5"
+      midcpu: "cpus = 15"
+      highcpu: "cpus = 30"
+      lowtime: "time = 1.h"
+      midtime: "time = 4.h"
+      hightime: "time = 8.h"
+      veryhightime: "time = 24.h"
+  debug: false
+  container: "docker"
+engines:
+- type: "docker"
+  id: "docker"
+  image: "python:3.9-slim"
+  namespace_separator: "/"
+  setup:
+  - type: "apt"
+    packages:
+    - "procps"
+    - "git"
+    - "build-essential"
+    - "libspatialindex-dev"
+    - "libgeos-dev"
+    - "libgdal-dev"
+    interactive: false
+  - type: "python"
+    user: false
+    packages:
+    - "anndata~=0.10.0"
+    - "pyyaml"
+    - "requests"
+    - "jsonschema"
+    - "spatrack==1.0.2"
+    - "pot>=0.9.0"
+    - "scanpy>=1.9.3,<1.10"
+    - "plotly>=5.15.0"
+    - "pygam>=0.8.1"
+    - "networkx>=3.0"
+    - "numpy==1.24.4"
+    - "scipy==1.10.1"
+    - "torch>=2.0.1"
+    - "pandas==1.4.3"
+    - "pysal==2.6.0"
+    github:
+    - "openproblems-bio/core@03dce2625abd1af3279f8a1bc40479cd6463b44f#subdirectory=packages/python/openproblems"
+    upgrade: true
+  entrypoint: []
+  cmd: null
+build_info:
+  config: "src/methods/spatrack/config.vsh.yaml"
+  runner: "executable"
+  engine: "docker"
+  output: "target/executable/methods/spatrack"
+  executable: "target/executable/methods/spatrack/spatrack"
+  viash_version: "0.9.4"
+  git_commit: "919de90f232d47ce5d4c5ab850bbe3954ac3ed53"
+  git_remote: "https://github.com/openproblems-bio/task_spatial_trajectory_inference"
+package_config:
+  name: "task_spatial_trajectory_inference"
+  version: "build_main"
+  label: "Spatial Trajectory Inference"
+  summary: "Predicting the spatial trajectory of cells in a tissue based on spatial\
+    \ transcriptomics data."
+  description: "Spatial transcriptomics preserves each cell's physical position alongside\
+    \ its expression profile, enabling pseudotime prediction using 2D spatial context.\
+    \ Different methods make different assumptions about resolution, input format,\
+    \ and output, and are further complicated by spatial batch effects not present\
+    \ in dissociated single-cell data. While dynbenchmark resolved this comparison\
+    \ problem for non-spatial trajectory inference methods, no equivalent standardized\
+    \ benchmark exists for spatial pseudotime prediction, and existing method papers\
+    \ are validated only against each other or qualitative marker trends rather than\
+    \ tissues with independently known trajectories.\nThis task benchmarks pseudotime\
+    \ prediction methods on 2D tissue datasets with well-characterized ground-truth\
+    \ spatial axes. Input data consists of AnnData objects containing 2D spatial transcriptomics\
+    \ data with spatial coordinates. The output is a set of quantitative metric scores\
+    \ comparing each method's predicted pseudotime against ground truth, capturing\
+    \ both trajectory accuracy and preservation of relevant biological information."
+  info:
+    image: "The name of the image file to use for the component on the website."
+    test_resources:
+    - type: "s3"
+      path: "s3://openproblems-data/resources_test/common/"
+      dest: "resources_test/common"
+    - type: "s3"
+      path: "s3://openproblems-data/resources_test/task_spatial_trajectory_inference/"
+      dest: "resources_test/task_spatial_trajectory_inference"
+  repositories:
+  - type: "github"
+    name: "openproblems"
+    repo: "openproblems-bio/openproblems"
+    tag: "build/main"
+  viash_version: "0.9.4"
+  source: "src"
+  target: "target"
+  config_mods:
+  - ".runners[.type == \"nextflow\"].config.labels := { lowmem : \"memory = 20.Gb\"\
+    , midmem : \"memory = 50.Gb\", highmem : \"memory = 100.Gb\", lowcpu : \"cpus\
+    \ = 5\", midcpu : \"cpus = 15\", highcpu : \"cpus = 30\", lowtime : \"time = 1.h\"\
+    , midtime : \"time = 4.h\", hightime : \"time = 8.h\", veryhightime : \"time =\
+    \ 24.h\" }\n"
+  authors:
+  - name: "Chit Tong Lio"
+    roles:
+    - "author"
+    - "maintainer"
+    info:
+      github: "yollct"
+      orcid: "0000-0003-2297-831X"
+      email: "chit-tong.lio@tum.de"
+  - name: "Seo Hyon Kim"
+    roles:
+    - "author"
+    - "maintainer"
+    info:
+      github: "seohyonkim"
+      orcid: "0009-0007-3062-4681"
+      email: "seohyon.l.kim@gmail.com"
+  - name: "Wenjia Zhong"
+    roles:
+    - "author"
+    - "maintainer"
+    info:
+      github: "Wenjia218"
+      orcid: "0009-0009-1594-8009"
+      email: "wenjia.zhong@tum.de"
+  - name: "Luisa Katharina Bender"
+    roles:
+    - "author"
+    - "maintainer"
+    info:
+      github: "luisabender"
+      orcid: "0009-0001-8753-7307"
+      email: "luisa.bender@tum.de"
+  - name: "Florian Röckl"
+    roles:
+    - "author"
+    - "maintainer"
+    info:
+      github: "floro5"
+      orcid: "0009-0009-6050-890X"
+      email: "florian.roeckl@tum.de"
+  - name: "Jonathan Unger"
+    roles:
+    - "author"
+    - "maintainer"
+    info:
+      github: "Jonique02"
+      orcid: "0009-0009-5022-2975"
+      email: "jonathan.unger@tum.de"
+  keywords:
+  - "single-cell"
+  - "openproblems"
+  - "benchmark"
+  - "spatial"
+  - "trajectory inference"
+  license: "MIT"
+  organization: "openproblems-bio"
+  references:
+    doi:
+    - "10.21203/rs.3.rs-4181617/v1"
+  links:
+    repository: "https://github.com/openproblems-bio/task_spatial_trajectory_inference"
+    docker_registry: "ghcr.io"
+    issue_tracker: "https://github.com/openproblems-bio/task_spatial_trajectory_inference/issues"
