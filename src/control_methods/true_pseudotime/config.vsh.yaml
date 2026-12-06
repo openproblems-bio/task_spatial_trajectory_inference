@@ -1,0 +1,41 @@
+__merge__: ../../api/comp_control_method.yaml
+
+name: true_pseudotime
+label: True Pseudotime
+summary: "A positive control, where the ground-truth pseudotime is copied 1 to 1 to the prediction."
+description: |
+  A positive control, where the ground-truth pseudotime (`obs['pseudotime_true']`
+  in the solution) is copied 1 to 1 to the predicted pseudotime. Metrics should
+  give this control the best possible score.
+
+info:
+  preferred_normalization: log_cp10k
+
+resources:
+  - type: python_script
+    path: script.py
+
+engines:
+  - type: docker
+    image: python:3.11-slim
+    setup:
+      - type: apt
+        packages:
+          - procps              # required by Nextflow
+          - git                 # pip needs it to install openproblems core from git+https
+      - type: python
+        packages:
+          - anndata~=0.10.9
+          - numpy~=2.4.6
+          - pandas~=2.2.3
+          - pyyaml~=6.0.3
+          - requests~=2.34.2
+          - jsonschema~=4.26.0
+        github:
+          - "openproblems-bio/core#subdirectory=packages/python/openproblems"
+
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, lowmem, lowcpu]

@@ -1,0 +1,47 @@
+__merge__: ../../api/comp_control_method.yaml
+
+name: random_pseudotime
+label: Random Pseudotime
+summary: "A negative control, where each cell gets a random pseudotime."
+description: |
+  A negative control, where the predicted pseudotime of each cell is drawn
+  uniformly at random from [0, 1], independent of the data. Metrics should
+  give this control a score close to the worst possible.
+
+info:
+  preferred_normalization: log_cp10k
+
+arguments:
+  - name: --seed
+    type: integer
+    default: 1
+    description: Random seed.
+
+resources:
+  - type: python_script
+    path: script.py
+
+engines:
+  - type: docker
+    image: python:3.11-slim
+    setup:
+      - type: apt
+        packages:
+          - procps              # required by Nextflow
+          - git                 # pip needs it to install openproblems core from git+https
+      - type: python
+        packages:
+          - anndata~=0.10.9
+          - numpy~=2.4.6
+          - pandas~=2.2.3
+          - pyyaml~=6.0.3
+          - requests~=2.34.2
+          - jsonschema~=4.26.0
+        github:
+          - "openproblems-bio/core#subdirectory=packages/python/openproblems"
+
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, lowmem, lowcpu]

@@ -55,6 +55,20 @@ slot_mapping = {
     },
 }
 
+# subset_h5ad_by_format copies every field in the output formats, including
+# optional ones (e.g. uns['marker_genes']). Drop optional fields the input lacks.
+for arg in config["all_arguments"]:
+    file_format = (arg.get("info") or {}).get("format") or {}
+    for struct, fields in file_format.items():
+        if not isinstance(fields, list):
+            continue
+        src = getattr(input, struct)
+        renames = slot_mapping.get(struct, {})
+        file_format[struct] = [
+            field for field in fields
+            if field.get("required", True) or renames.get(field["name"], field["name"]) in src
+        ]
+
 print(">> Creating input data for the methods", flush=True)
 output_dataset = subset_h5ad_by_format(
     input,
@@ -70,6 +84,11 @@ output_solution = subset_h5ad_by_format(
     "output_solution",
     slot_mapping
 )
+
+if par["dataset_id"]:
+    print(f">> Setting dataset_id to {par['dataset_id']}", flush=True)
+    output_dataset.uns["dataset_id"] = par["dataset_id"]
+    output_solution.uns["dataset_id"] = par["dataset_id"]
 
 print(">> Writing data", flush=True)
 output_dataset.write_h5ad(par["output_dataset"])

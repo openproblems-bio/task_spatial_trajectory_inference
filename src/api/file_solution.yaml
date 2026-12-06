@@ -1,5 +1,5 @@
 type: file
-example: "resources_test/task_spatial_trajectory_inference/cxg_mouse_pancreas_atlas/solution.h5ad"
+example: "resources_test/task_spatial_trajectory_inference/test_dlpfc_151673_subset/solution.h5ad"
 label: "Solution"
 summary: "The solution (ground truth) for the test data"
 info:

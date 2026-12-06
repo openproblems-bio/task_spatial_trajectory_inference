@@ -11,37 +11,40 @@ cd "$REPO_ROOT"
 # please refer to the nextflow information for more details:
 # https://www.nextflow.io/docs/latest/
 
-# remove this when you have implemented the script
-echo "TODO: once the 'run_benchmark' workflow has been implemented, update this script to use it."
-echo "  Step 1: replace 'task_template' with the name of the task in the following command."
-echo "  Step 2: replace the rename keys parameters to fit your run_benchmark inputs"
-echo "  Step 3: replace the settings parameter to fit your run_benchmark outputs"
-echo "  Step 4: remove this message"
-exit 1
-
 set -e
 
-echo "Running benchmark on test data"
+echo "Running benchmark on all datasets in resources/task_spatial_trajectory_inference/datasets"
 echo "  Make sure to run 'scripts/project/build_all_docker_containers.sh'!"
 
 # generate a unique id
 RUN_ID="run_$(date +%Y-%m-%d_%H-%M-%S)"
 publish_dir="resources/results/${RUN_ID}"
 
-# write the parameters to file
+datasets_dir="resources/task_spatial_trajectory_inference/datasets"
+
+# write the parameters to file: one entry per dataset folder in $datasets_dir
+# (each folder holds dataset.h5ad + solution.h5ad, no state.yaml needed)
 cat > /tmp/params.yaml << HERE
-input_states: resources/datasets/**/state.yaml
-rename_keys: 'input_train:output_train;input_test:output_test;input_solution:output_solution'
+param_list:
+HERE
+for dir in "$datasets_dir"/*/; do
+  id=$(basename "$dir")
+  cat >> /tmp/params.yaml << HERE
+  - id: $id
+    input_dataset: $REPO_ROOT/$datasets_dir/$id/dataset.h5ad
+    input_solution: $REPO_ROOT/$datasets_dir/$id/solution.h5ad
+HERE
+done
+cat >> /tmp/params.yaml << HERE
 output_state: "state.yaml"
 publish_dir: "$publish_dir"
 HERE
 
 # run the benchmark
-nextflow run openproblems-bio/task_template \
+nextflow run openproblems-bio/task_spatial_trajectory_inference \
   -r build/main \
   -main-script target/nextflow/workflows/run_benchmark/main.nf \
   -profile docker \
   -resume \
-  -entry auto \
   -c common/nextflow_helpers/labels_ci.config \
   -params-file /tmp/params.yaml
